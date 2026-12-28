@@ -4,31 +4,19 @@
     "app_info": {
         "display_name": "Modem",
         "subtitle": "Search and triage feedback",
-        "description": "Modem groups customer feedback from chat, issue trackers, and support inboxes into topics, people, and companies. From ChatGPT you can search that graph in natural language (\"What are customers saying about billing this month?\"), run the Modem Agent, and update your workspace directly: reprioritize topics, merge duplicate companies or people, and keep customer records current. Connecting uses OAuth; search (data:read) and agent/write access (agent:invoke) are granted separately, and write tools act under your existing role in the Modem organization you authorize. Requires a Modem account.",
+        "description": "Modem groups customer feedback from chat, issue trackers, and support inboxes into topics, people, and companies. From ChatGPT you can ask the Modem Agent about that graph (\"What are customers saying about billing this month?\"), update your workspace directly (reprioritize topics, merge duplicate companies or people, and keep customer records current), and manage automations. Connecting uses OAuth; read-only access (data:read) and agent and write access (agent:invoke) are granted separately, and write tools act under your existing role in the Modem organization you authorize. Requires a Modem account.",
         "category": "BUSINESS"
     },
     "tools": {
-        "search_modem": {
-            "annotations": {
-                "readOnlyHint": true,
-                "openWorldHint": false,
-                "destructiveHint": false
-            },
-            "justifications": {
-                "read_only_justification": "Runs a natural-language search over topics, messages, people, and companies in the authorized Modem workspace and returns results without modifying any records.",
-                "open_world_justification": "Queries only the Modem workspace the OAuth token is scoped to; it does not reach arbitrary external systems.",
-                "destructive_justification": "The tool only reads and returns workspace data; no state is created, changed, or deleted."
-            }
-        },
         "modem_agent_invoke": {
             "annotations": {
                 "readOnlyHint": false,
-                "openWorldHint": false,
+                "openWorldHint": true,
                 "destructiveHint": true
             },
             "justifications": {
-                "read_only_justification": "Starts a Modem Agent run that can act on the workspace, including making changes to topics, people, and companies.",
-                "open_world_justification": "The agent operates within the authorized Modem organization resolved from token claims, not arbitrary external endpoints.",
+                "read_only_justification": "Starts a Modem Agent run that answers questions about the workspace's data and can act on it, including changes to topics, people, and companies.",
+                "open_world_justification": "The agent can use the organization's connected integrations, such as Slack, Linear, and GitHub, so a run can reach systems outside Modem.",
                 "destructive_justification": "Agent runs can update or merge existing workspace records, so the effects can overwrite prior state."
             }
         },
@@ -39,7 +27,7 @@
                 "destructiveHint": false
             },
             "justifications": {
-                "read_only_justification": "Fetches the status and output of an existing Modem Agent run without changing it.",
+                "read_only_justification": "Fetches the status, progress, and result of an existing Modem Agent run without changing it.",
                 "open_world_justification": "Reads run state from the authorized Modem workspace only.",
                 "destructive_justification": "Retrieving a run's state does not modify any data."
             }
@@ -47,25 +35,49 @@
         "modem_agent_send_message": {
             "annotations": {
                 "readOnlyHint": false,
-                "openWorldHint": false,
-                "destructiveHint": false
+                "openWorldHint": true,
+                "destructiveHint": true
             },
             "justifications": {
-                "read_only_justification": "Appends a user message to an in-progress Modem Agent run, which changes the run's conversation state.",
-                "open_world_justification": "Messages go only to an agent run inside the authorized Modem workspace.",
-                "destructive_justification": "Adding a message is additive; it does not overwrite or delete existing data."
+                "read_only_justification": "Continues an existing Modem Agent conversation with a new turn, which starts a new agent run.",
+                "open_world_justification": "The follow-up run has the same reach as an initial run, including the organization's connected integrations.",
+                "destructive_justification": "The follow-up run can update or merge existing workspace records, as an initial run can."
             }
         },
         "modem_agent_cancel_run": {
             "annotations": {
                 "readOnlyHint": false,
                 "openWorldHint": false,
-                "destructiveHint": false
+                "destructiveHint": true
             },
             "justifications": {
                 "read_only_justification": "Stops an in-progress Modem Agent run, changing its state to cancelled.",
                 "open_world_justification": "Acts only on a run inside the authorized Modem workspace.",
-                "destructive_justification": "Cancelling halts further changes and does not delete existing workspace records."
+                "destructive_justification": "Cancelling ends the run before it finishes, discarding the rest of its work; actions it already completed are not reversed."
+            }
+        },
+        "modem_skills": {
+            "annotations": {
+                "readOnlyHint": true,
+                "openWorldHint": false,
+                "destructiveHint": false
+            },
+            "justifications": {
+                "read_only_justification": "Returns static guidance on how to use this server's tools.",
+                "open_world_justification": "Serves fixed text from the Modem server; it reads no organization data and reaches no other system.",
+                "destructive_justification": "The tool only returns text; no state is created, changed, or deleted."
+            }
+        },
+        "modem_docs": {
+            "annotations": {
+                "readOnlyHint": true,
+                "openWorldHint": false,
+                "destructiveHint": false
+            },
+            "justifications": {
+                "read_only_justification": "Searches or reads Modem's public documentation and returns the matching sections.",
+                "open_world_justification": "Reads only Modem's own published documentation site.",
+                "destructive_justification": "The tool only reads documentation; no state is created, changed, or deleted."
             }
         },
         "update_topic": {
@@ -75,7 +87,7 @@
                 "destructiveHint": true
             },
             "justifications": {
-                "read_only_justification": "Writes changes to a topic's fields (such as priority or status) in the Modem workspace.",
+                "read_only_justification": "Writes changes to a topic's priority, lifecycle state, or archived status in the Modem workspace.",
                 "open_world_justification": "Modifies only records in the authorized Modem organization.",
                 "destructive_justification": "Updating a topic overwrites its previous field values."
             }
@@ -108,12 +120,12 @@
             "annotations": {
                 "readOnlyHint": false,
                 "openWorldHint": false,
-                "destructiveHint": true
+                "destructiveHint": false
             },
             "justifications": {
                 "read_only_justification": "Creates new company records in the Modem workspace.",
                 "open_world_justification": "Creates records only in the authorized Modem organization.",
-                "destructive_justification": "Annotated destructive server-side like all Modem write tools so clients confirm each call, although creation itself is additive."
+                "destructive_justification": "Creation is additive: it adds new companies and never changes or removes existing records."
             }
         },
         "update_companies": {
@@ -144,12 +156,12 @@
             "annotations": {
                 "readOnlyHint": false,
                 "openWorldHint": false,
-                "destructiveHint": true
+                "destructiveHint": false
             },
             "justifications": {
                 "read_only_justification": "Writes an association between people and a company in the workspace.",
                 "open_world_justification": "Modifies only records in the authorized Modem organization.",
-                "destructive_justification": "Annotated destructive server-side like all Modem write tools so clients confirm each call; changing a person's company affiliation alters existing records."
+                "destructive_justification": "Adding associations is additive: people who already belong to the company are skipped, and no existing association is removed."
             }
         },
         "update_people": {
@@ -175,6 +187,66 @@
                 "open_world_justification": "Modifies only records in the authorized Modem organization.",
                 "destructive_justification": "Merging collapses source people into the target; merged-away records no longer exist separately."
             }
+        },
+        "create_feedback_channel": {
+            "annotations": {
+                "readOnlyHint": false,
+                "openWorldHint": false,
+                "destructiveHint": false
+            },
+            "justifications": {
+                "read_only_justification": "Creates a feedback channel for one app in the workspace and returns its feedback token.",
+                "open_world_justification": "Creates a record only in the authorized Modem organization.",
+                "destructive_justification": "Creation is additive: it adds a channel and its token and touches no existing record."
+            }
+        },
+        "create_automation": {
+            "annotations": {
+                "readOnlyHint": false,
+                "openWorldHint": true,
+                "destructiveHint": true
+            },
+            "justifications": {
+                "read_only_justification": "Creates a scheduled or event-triggered automation that runs the Modem Agent.",
+                "open_world_justification": "The automation's runs can post to Slack, send email, or call a webhook outside Modem.",
+                "destructive_justification": "A sent message cannot be taken back, so the automation's runs can have effects that cannot be undone, even though creating it is additive."
+            }
+        },
+        "update_automation": {
+            "annotations": {
+                "readOnlyHint": false,
+                "openWorldHint": true,
+                "destructiveHint": true
+            },
+            "justifications": {
+                "read_only_justification": "Writes changes to an existing automation, such as its prompt, schedule, or output channels.",
+                "open_world_justification": "The runs it reschedules can post to Slack, send email, or call a webhook outside Modem.",
+                "destructive_justification": "Updates overwrite the automation's previous settings."
+            }
+        },
+        "list_automations": {
+            "annotations": {
+                "readOnlyHint": true,
+                "openWorldHint": false,
+                "destructiveHint": false
+            },
+            "justifications": {
+                "read_only_justification": "Lists the organization's automations with their schedules, settings, and recent runs without changing them.",
+                "open_world_justification": "Reads only records in the authorized Modem organization.",
+                "destructive_justification": "Listing does not modify any data."
+            }
+        },
+        "send_feedback": {
+            "annotations": {
+                "readOnlyHint": false,
+                "openWorldHint": true,
+                "destructiveHint": false
+            },
+            "justifications": {
+                "read_only_justification": "Sends a feedback report about Modem itself, such as a bug or a request, to the Modem team.",
+                "open_world_justification": "The report leaves the user's workspace and goes to Modem's own feedback channel.",
+                "destructive_justification": "Sending is additive: it creates a new report and changes no existing record."
+            }
         }
     },
     "test_cases": [
@@ -182,16 +254,16 @@
             "description": "Natural-language search over recent customer feedback",
             "user_prompt": "What are customers saying about billing in the last month?",
             "file_attachment_urls": null,
-            "tools_triggered": "search_modem",
-            "expected_output": "A summary of billing-related topics and messages from the connected Modem workspace, citing the topics, people, and companies involved.",
+            "tools_triggered": "modem_agent_invoke",
+            "expected_output": "A Modem Agent run is started and polled to completion, and the user gets a summary of billing-related topics and messages from the connected Modem workspace, citing the topics, people, and companies involved.",
             "expected_output_url": null
         },
         {
             "description": "Prioritized digest of open topics",
             "user_prompt": "Summarize the three highest-priority open topics and who's affected.",
             "file_attachment_urls": null,
-            "tools_triggered": "search_modem",
-            "expected_output": "Three open topics ranked by priority, each with a short summary and the affected people and companies.",
+            "tools_triggered": "modem_agent_invoke",
+            "expected_output": "A Modem Agent run returns three open topics ranked by priority, each with a short summary and the affected people and companies.",
             "expected_output_url": null
         },
         {

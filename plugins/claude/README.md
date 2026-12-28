@@ -1,6 +1,6 @@
 # Modem for Claude Code
 
-Connects Claude Code to [Modem](https://modem.dev), the developer CRM — search customer signals from chat, issue trackers, and support inboxes, run the Modem Agent, and update topics, people, and companies.
+Connects Claude Code to [Modem](https://modem.dev), the developer CRM — ask the Modem Agent about customer signals from chat, issue trackers, and support inboxes, and update topics, people, and companies.
 
 ## Install
 
@@ -11,8 +11,12 @@ Connects Claude Code to [Modem](https://modem.dev), the developer CRM — search
 
 The first tool use opens a browser window to authorize with your Modem account (OAuth — no API key). Select your organization and approve the permissions on the consent screen.
 
+## New to Modem?
+
+Ask Claude Code to set up Modem. The plugin's `modem-setup` skill has the agent follow [Modem's agent setup guide](https://modem.ai/docs/agent-setup): it installs the Modem CLI, signs you in to your organization, and connects your sources, asking you for each decision and browser approval. Passwords, tokens, and API keys go into Modem's pages in your browser, never into the chat.
+
 ## Tools
 
-14 tools against the hosted Modem MCP server (`https://mcp.modem.dev/mcp`): natural-language search (`search_modem`), asynchronous Modem Agent runs (`modem_agent_invoke` and friends), and workspace writes for topics, companies, and people. Writes act under your own role and are annotated destructive, so Claude Code confirms them.
+The plugin connects the hosted Modem MCP server (`https://mcp.modem.dev/mcp`). Its tools ask the Modem Agent about your customers and product, update topics, companies, and people, and manage automations; the server also serves its own skills and docs. Which tools you see depends on the permissions you approve. Writes act under your own role, and tools that overwrite or merge records are annotated destructive, so Claude Code confirms them. The current list is in the [MCP tool reference](https://modem.ai/docs/api/mcp-tools).
 
-Full documentation: https://modem.dev/docs/api/modem-mcp-server · Support: support@modem.dev
+Full documentation: https://modem.ai/docs/api/modem-mcp-server · Support: support@modem.dev
