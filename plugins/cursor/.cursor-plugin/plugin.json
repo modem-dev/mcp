@@ -1,7 +1,7 @@
 {
     "name": "modem",
     "displayName": "Modem",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "The developer CRM, connected to Cursor. Search customer signals and update topics, people, and companies.",
     "author": {
         "name": "Modem",

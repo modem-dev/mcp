@@ -1,6 +1,6 @@
 # Modem MCP Server
 
-Connect [Modem](https://modem.dev) to any MCP-compatible client. Modem builds a custom context graph of your customers and product, grouping disparate data from chat, issue trackers, and support inboxes into topics, people, and companies. From your assistant you can search that graph, run the Modem Agent, and update your workspace directly.
+Connect [Modem](https://modem.dev) to any MCP-compatible client. Modem builds a custom context graph of your customers and product, grouping disparate data from chat, issue trackers, and support inboxes into topics, people, and companies. From your assistant you can ask the Modem Agent about that graph, update your workspace directly, and manage automations.
 
 ```text
 https://mcp.modem.dev/mcp
@@ -8,7 +8,7 @@ https://mcp.modem.dev/mcp
 
 - **Transport**: Streamable HTTP
 - **Auth**: OAuth 2.1 with Dynamic Client Registration — no API key to create or paste
-- **Docs**: https://modem.dev/docs/api/modem-mcp-server
+- **Docs**: https://modem.ai/docs/api/modem-mcp-server · [Tool reference](https://modem.ai/docs/api/mcp-tools)
 
 > This repo holds the public manifests, install docs, and listing assets for the Modem MCP server. The server itself is a hosted service; there is nothing to run from this repo.
 
@@ -16,11 +16,21 @@ https://mcp.modem.dev/mcp
 
 | Kind | Tools | Scope |
 | --- | --- | --- |
-| Run the Modem Agent | `modem_agent_invoke`, `modem_agent_get_run`, `modem_agent_send_message`, `modem_agent_cancel_run` | `agent:invoke` |
-| Search your data | `search_modem` — natural-language search over topics, messages, people, companies | `data:read` |
+| Ask the Modem Agent | `modem_agent_invoke`, `modem_agent_get_run`, `modem_agent_send_message`, `modem_agent_cancel_run` | `agent:invoke` |
 | Update your workspace | `update_topic`, `bulk_update_topics`, `merge_topics`, `create_companies`, `update_companies`, `merge_companies`, `add_people_to_company`, `update_people`, `merge_people` | `agent:invoke` |
+| Manage automations | `list_automations` | `data:read` |
+| | `create_automation`, `update_automation` | `agent:invoke` |
+| Collect feedback | `create_feedback_channel` | `agent:invoke` |
+| | `send_feedback` (feedback about Modem itself) | `data:read` or `agent:invoke` |
+| Learn the server | `modem_skills`, `modem_docs` | `data:read` or `agent:invoke` |
 
-Write tools act as **you**, under your existing role in the organization you authorize — never more access than your Modem account already has. All writes are annotated destructive, so most clients confirm each call.
+Questions about your organization's data go to the Modem Agent, so they need `agent:invoke`. The [MCP tool reference](https://modem.ai/docs/api/mcp-tools) has the current list, with parameters and examples.
+
+Write tools act as **you**, under your existing role in the organization you authorize — never more access than your Modem account already has. Tools that overwrite or merge records, drive agent runs, or change automations are annotated destructive, so most clients confirm those calls.
+
+### New to Modem?
+
+If you have no Modem account yet, a coding agent can set Modem up for you from a terminal: see [Set up Modem with a coding agent](https://modem.ai/docs/agent-setup). The Claude Code and Cursor plugins bundle a `modem-setup` skill that follows that guide when you ask to set up Modem.
 
 ## Install
 
@@ -151,7 +161,7 @@ In a conversation, enable the Modem connection from the composer's tools menu. C
 ## Security and access
 
 - OAuth tokens are scoped to the account and organization selected on the consent screen; the server resolves the organization from token claims, never from the URL.
-- Two permissions, granted separately: `data:read` (natural-language search only) and `agent:invoke` (agent runs + workspace writes).
+- Two permissions, granted separately: `data:read` (read-only tools) and `agent:invoke` (agent runs, workspace writes, and automation changes).
 - Tool calls are rate limited per organization, per tool (20/min).
 - Privacy policy: https://modem.dev/privacy-policy · Terms: https://modem.dev/terms-of-service · Trust center: https://trust.modem.dev
 

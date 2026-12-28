@@ -79,12 +79,12 @@ The source object and subdirectory field match the [current catalog format](http
 | --- | --- |
 | Maintainer | Modem; source under `modem-dev` |
 | Contact | support@modem.dev |
-| Purpose | Bring customer evidence into Grok Build; search Modem and perform authorized workspace updates |
+| Purpose | Bring customer evidence into Grok Build; ask the Modem Agent and perform authorized workspace updates |
 | Components | One HTTP MCP server; no local executable, hooks, skills, agents, or LSP |
 | License | MIT package; hosted service governed by Modem's terms |
 | Network | MCP at `mcp.modem.dev/mcp`; OAuth under `app.modem.dev/api/auth` |
 | Credentials | Browser OAuth; requires a Modem account and organization |
-| Permissions | `data:read` for search; `agent:invoke` for agent runs and workspace writes; `offline_access` where requested |
+| Permissions | `data:read` for read-only tools; `agent:invoke` for agent runs, workspace writes, and automation changes; `offline_access` where requested |
 | Data flow | Queries and instructions go to Modem; results are returned to Grok. Authorized agent runs may use connected integrations |
 | Test status | Native validation/install/discovery passed; separate native Build and Grok web chat OAuth/read-only search smoke tests passed September 24, 2026; broader tool behavior remains untested |
 
@@ -92,7 +92,7 @@ The source object and subdirectory field match the [current catalog format](http
 
 - For a personal account, use [Grok Connectors](https://grok.com/connectors) → New Connector → Custom → `https://mcp.modem.dev/mcp`, then complete authentication.
 - Business/Enterprise admins first provision the connector in the [team console](https://docs.x.ai/grok/connector-management).
-- Verify OAuth discovery, organization selection, consent scopes, tool discovery, and one `search_modem` call using suitable demo data. Capture any required client registration fields from the actual UI; do not guess callback URLs.
+- Verify OAuth discovery, organization selection, consent scopes, tool discovery, and one read-only `list_automations` call using suitable demo data. Capture any required client registration fields from the actual UI; do not guess callback URLs.
 - A Custom connection is not a catalog application. No public vendor intake form for the Grok chat catalog was found in the official documentation reviewed.
 
 ## Verification record
@@ -103,6 +103,6 @@ The source object and subdirectory field match the [current catalog format](http
 - Protected-resource metadata returned the correct MCP resource, `https://app.modem.dev/api/auth` as authorization server, and `offline_access`, `agent:invoke`, `data:read` scopes.
 - Authorization-server metadata advertises dynamic registration, authorization-code and refresh-token flows, public-client authentication (`none`), and PKCE S256. This is discovery evidence, not a completed OAuth test.
 - Official Grok Build 1.0.41 (`4220f3b224a6`) passed `grok plugin validate`; isolated local installation succeeded and `grok plugin list --json` reported Modem 0.1.0 from this package. `grok inspect --json` confirmed the MCP server originated from the installed Modem plugin and targeted `https://mcp.modem.dev/mcp`.
-- September 24, 2026: the native Grok Build TUI completed OAuth and showed Modem ready with 15 tools in `/mcps`. The visible trace loaded the search instructions with `modem_skills`, then called `search_modem` with a limit of one and returned a title and supporting source. No agent invocation or workspace write appeared in that trace. This is an authenticated read-only smoke-test pass, not validation of every advertised tool.
+- September 24, 2026: the native Grok Build TUI completed OAuth and showed Modem ready with 15 tools in `/mcps`. The visible trace loaded the search instructions with `modem_skills`, then called `search_modem` with a limit of one and returned a title and supporting source. No agent invocation or workspace write appeared in that trace. This is an authenticated read-only smoke-test pass, not validation of every advertised tool. The server has since retired `search_modem`, and its tool count has changed; repeat the smoke test with a current read-only tool before relying on this record.
 - September 24, 2026: Grok web chat completed a separate demo OAuth connection and one read-only search successfully. No agent invocation or workspace write appeared in the trace.
 - These tests cover the native Build and web chat flows described above. Grok Bot, mobile apps, and Grok on X remain unverified; refresh after token expiry, revocation, writes, and agent execution were not tested.
